@@ -134,7 +134,7 @@
     <!-- Search Bar -->
     <p-iconfield class="w-full md:w-80 min-w-0">
         <p-inputicon styleClass="pi pi-search" />
-        <input pInputText type="text" [(ngModel)]="searchQuery" placeholder="Search categories..." class="w-full" />
+        <input pInputText type="text" [(ngModel)]="searchQuery" (ngModelChange)="updateGroupedBudgets()" placeholder="Search categories..." class="w-full" />
     </p-iconfield>
 
     <!-- Right Controls: [Expand / Collapse Pill] | [Auto-Generate] [New Budget] -->
@@ -199,7 +199,7 @@
 
 <!-- FREQUENCY GROUPS (IN EXACT CATEGORY SEQUENCE) -->
 <div *ngIf="!isgridloading && groupedBudgets.length > 0" class="space-y-4">
-    <div *ngFor="let group of groupedBudgets"
+    <div *ngFor="let group of groupedBudgets; trackBy: trackByGroupKey"
          class="rounded-2xl bg-surface-0 dark:bg-surface-800 shadow-sm border border-surface-100 dark:border-surface-700/50 overflow-hidden transition-all duration-200">
         
         <!-- GROUP HEADER BAR -->
@@ -267,7 +267,7 @@
                     </tr>
                 </thead>
                 <tbody class="divide-y divide-surface-100 dark:divide-surface-700/30">
-                    <tr *ngFor="let item of group.items" class="hover:bg-surface-50/70 dark:hover:bg-surface-700/30 transition">
+                    <tr *ngFor="let item of group.items; trackBy: trackByBudgetId" class="hover:bg-surface-50/70 dark:hover:bg-surface-700/30 transition">
                         <td class="py-3 px-4 font-medium text-color">
                             {{ item.CategoryName }}
                         </td>

@@ -246,7 +246,10 @@ export class ReportsComponent implements OnInit {
       },
       error: (err: any) => {
         this.isSavingsLoading = false;
-        this.notification.showToast('error', err.message || 'Failed to load savings summary');
+        this.savingsList = [];
+        this.savingsKPI = null;
+        this.savingsChartData = null;
+        this.notification.showToast('error', err?.error?.message || err?.message || 'Failed to load savings summary');
       }
     });
   }

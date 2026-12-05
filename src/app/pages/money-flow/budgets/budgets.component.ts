@@ -141,6 +141,7 @@ export class BudgetsComponent {
 
   selectAll() {
     this.budgetData = [];
+    this.updateGroupedBudgets();
     this.isgridloading = true;
 
     let obj = <Budgets>{};
@@ -169,9 +170,11 @@ export class BudgetsComponent {
           Status: b.status ?? b.Status,
           UserId: b.userId ?? b.UserId
         }));
+        this.updateGroupedBudgets();
       },
       error: () => {
         this.isgridloading = false;
+        this.updateGroupedBudgets();
       }
     });
   }
@@ -179,6 +182,17 @@ export class BudgetsComponent {
   // Search & Frequency Grouping
   searchQuery: string = '';
   collapsedGroups = new Set<string>();
+  groupedBudgets: Array<{
+    key: string;
+    label: string;
+    icon: string;
+    color: string;
+    items: Budgets[];
+    totalBudget: number;
+    totalActual: number;
+    totalVariance: number;
+    percent: number;
+  }> = [];
 
   frequencySequence = [
     { value: 'Monthly', label: 'Monthly (12x/yr)', icon: 'pi pi-calendar', color: 'text-blue-600 dark:text-blue-400 bg-blue-500/10' },
@@ -212,19 +226,27 @@ export class BudgetsComponent {
     this.collapsedGroups.add('Other');
   }
 
-  get groupedBudgets(): Array<{
-    key: string;
-    label: string;
-    icon: string;
-    color: string;
-    items: Budgets[];
-    totalBudget: number;
-    totalActual: number;
-    totalVariance: number;
-    percent: number;
-  }> {
+  trackByGroupKey(_index: number, group: { key: string }): string {
+    return group.key;
+  }
+
+  trackByBudgetId(index: number, item: Budgets): number {
+    return item.BudgetId ?? item.CategoryId ?? index;
+  }
+
+  updateGroupedBudgets(): void {
     const q = (this.searchQuery || '').trim().toLowerCase();
-    const result: any[] = [];
+    const result: Array<{
+      key: string;
+      label: string;
+      icon: string;
+      color: string;
+      items: Budgets[];
+      totalBudget: number;
+      totalActual: number;
+      totalVariance: number;
+      percent: number;
+    }> = [];
 
     for (const freq of this.frequencySequence) {
       const items = (this.budgetData || []).filter(b => {
@@ -285,7 +307,7 @@ export class BudgetsComponent {
       });
     }
 
-    return result;
+    this.groupedBudgets = result;
   }
 
   // Summary Cards
